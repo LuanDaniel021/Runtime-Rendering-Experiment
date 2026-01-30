@@ -5,9 +5,7 @@ import java.awt.event.WindowFocusListener;
 import java.awt.event.WindowListener;
 import java.awt.event.WindowStateListener;
 
-import javax.swing.WindowConstants;
-
-public interface Window extends WindowConstants, WindowListener, WindowFocusListener, WindowStateListener {
+public interface Window extends WindowListener, WindowFocusListener, WindowStateListener {
 
 	//////////////////
 	// WindowListener --------------------------------------------------

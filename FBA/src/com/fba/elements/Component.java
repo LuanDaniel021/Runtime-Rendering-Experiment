@@ -1,10 +1,19 @@
 package com.fba.elements;
 
-public class ElementPrototype  {
+public class Component {
 	
 	public int x, y, width, height;
+	
+    public Component(int x, int y, int width, int height) {
+		this.x = x;
+		this.y = y;
+		this.width = width;
+		this.height = height;
+	}
+    
+    public Component() { this(0, 0, 0, 0); }
 
-    public boolean contains(int X, int Y) {
+	public boolean contains(int X, int Y) {
         
         if ((width | height) < 0 || (X < x || Y < y)) return false; 
         
