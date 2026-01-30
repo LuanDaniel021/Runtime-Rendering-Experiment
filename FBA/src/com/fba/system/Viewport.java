@@ -13,7 +13,7 @@ public class Viewport {
 	
 	private final Map<String, Element> elements;
 	
-	private final Set<String> visibles;
+	private Set<String> visibles;
 	
 	public int width, height;
 	
@@ -42,6 +42,8 @@ public class Viewport {
 
 		visibles.removeIf(remete::contains);
 
+		this.visibles = visibles;
+		
 		g.dispose();
 
 		bs.show();

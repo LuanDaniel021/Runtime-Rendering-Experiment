@@ -13,7 +13,7 @@ abstract class Prototype implements Window, Keyboard, Focus, Mouse {
 
 	public abstract void inicialize();
 
-	public final UpdateManager update;
+	public final UpdateListener update;
 	
 	public final Viewport viewport;
 
@@ -28,7 +28,7 @@ abstract class Prototype implements Window, Keyboard, Focus, Mouse {
 	public Prototype() {
 		this.loop = () -> { run(); };
 		this.thread = new Thread( loop );
-		this.update = new UpdateManager();
+		this.update = new UpdateListener();
 		this.viewport = new Viewport();		
 		this.canvas = new Canvas();
 		this.frame = new Frame();
