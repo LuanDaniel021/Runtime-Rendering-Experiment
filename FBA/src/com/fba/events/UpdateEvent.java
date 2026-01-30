@@ -21,12 +21,22 @@ public class UpdateEvent {
 	public void dipache() {
 		updating = false;
 		new Thread( () -> {
-			try { event.run(); }
+			try { exe(); }
 
 			catch (Exception e) { throw new Error("FBA 'dispache EventUpdate' Error:" + e); }
 
 			finally { updating = true; }
 		} ).start();
+	}
+	
+	public void exe() {
+
+		try { event.run(); }
+
+		catch (Exception e) { throw new Error("FBA 'execute EventUpdate' Error:" + e); }
+
+		finally { updating = true; }
+	
 	}
 	
 	public int getId() {

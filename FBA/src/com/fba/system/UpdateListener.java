@@ -50,7 +50,7 @@ public class UpdateListener {
 
 				if (e.getId() == UpdateEvent.ASYNC) e.dipache(); 
 				
-				else { e.dipache(); }
+				else { e.exe(); }
 
 			}
 
