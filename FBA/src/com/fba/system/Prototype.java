@@ -11,7 +11,7 @@ import com.fba.contracts.Window;
 
 abstract class Prototype implements Window, Keyboard, Focus, Mouse {
 
-	public abstract void inicialize();
+	public abstract void inicialize(Context ctx);
 
 	public final UpdateListener update;
 	

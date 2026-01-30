@@ -15,7 +15,7 @@ public class Viewport {
 	
 	private Set<String> visibles;
 	
-	public int width, height;
+	int width, height;
 	
 	public Viewport() {
 		this.elements = new HashMap<String, Element>();

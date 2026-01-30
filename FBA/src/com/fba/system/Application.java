@@ -10,16 +10,21 @@ public abstract class Application extends Prototype {
 		try {
 			Prototype prot = clss.getDeclaredConstructor().newInstance();
 			
-			prot.inicialize();
+			Context ctx = new Context();
+			
+			prot.inicialize(ctx);
+			
+			prot.viewport.width = ctx.width;
+			prot.viewport.height = ctx.height;
 			
 			if (( prot.viewport.width | prot.viewport.height) < 0) throw new Error("negative size!"); 
 			
-			int w = Math.max(1, prot.viewport.height);
-			int h = Math.max(1, prot.viewport.height);
+			int w = Math.max(1, ctx.width);
+			int h = Math.max(1, ctx.height);
 			
 			Frame frame = prot.getFrame();
 
-			frame.setTitle("Application");
+			frame.setTitle(ctx.title);
 			
 			Canvas canvas = prot.getCanvas();
 			

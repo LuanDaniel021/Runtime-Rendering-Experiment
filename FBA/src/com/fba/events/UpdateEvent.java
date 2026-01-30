@@ -1,37 +1,31 @@
 package com.fba.events;
 
+import com.fba.contracts.UpdateRunnable;
+
 public class UpdateEvent {
 	
-	public static final int NORMAL = 1;
+	public static final int INTERNAL = 1;
 	
 	public static final int ASYNC = 2;
 	
 	private final int id;
 	
-	private final Runnable event;
+	private final UpdateRunnable event;
 
 	private boolean updating;
 	
-	public UpdateEvent(int id, Runnable event) {
+	public UpdateEvent(int id, UpdateRunnable event) {
 		this.updating = true;
-		this.event = event;		
+		this.event = event;
 		this.id = id;
 	}
 	
-	public void dipache() {
-		updating = false;
-		new Thread( () -> {
-			try { exe(); }
-
-			catch (Exception e) { throw new Error("FBA 'dispache EventUpdate' Error:" + e); }
-
-			finally { updating = true; }
-		} ).start();
-	}
+	public void dipache() { new Thread(this::exe).start(); }
 	
 	public void exe() {
-
-		try { event.run(); }
+		updating = false;
+		
+		try { event.execute(); }
 
 		catch (Exception e) { throw new Error("FBA 'execute EventUpdate' Error:" + e); }
 

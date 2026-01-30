@@ -11,11 +11,11 @@ public class UpdateListener {
 	
 	private final Map<String, UpdateEvent> registry;
 	
-	private final List<String> events;
+	private final List<String> keys;
 
 	public UpdateListener() {
 		this.registry = new HashMap<String, UpdateEvent>();;
-		this.events = new ArrayList<String>();
+		this.keys = new ArrayList<String>();
 	}
 
 	public boolean registry(String key, UpdateEvent event) {
@@ -23,7 +23,7 @@ public class UpdateListener {
 		
 		registry.put(key, event);
 		
-		events.add(key);
+		keys.add(key);
 		
 		return true;
 	}
@@ -33,7 +33,7 @@ public class UpdateListener {
 		
 		registry.remove(key);
 		
-		events.remove(key);
+		keys.remove(key);
 		
 		return true;
 	}
@@ -42,19 +42,27 @@ public class UpdateListener {
 
 	void execute() {
 			
-		events.forEach(( key ) -> {
-			
-			UpdateEvent e = registry.get( key );
-			
-			if (e.isUpdating()) {
+		keys.forEach(( key ) -> {
 
-				if (e.getId() == UpdateEvent.ASYNC) e.dipache(); 
-				
-				else { e.exe(); }
-
-			}
+			execute(key);
 
 		});
+
+	}
+	
+	public void execute(String key) {
+		
+		if (!registry.containsKey(key)) return; 
+		
+		UpdateEvent e = registry.get(key);
+
+		if (e.isUpdating()) {
+
+			if (e.getId() == UpdateEvent.ASYNC) e.dipache(); 
+			
+			else { e.exe(); }
+
+		}
 
 	}
 
