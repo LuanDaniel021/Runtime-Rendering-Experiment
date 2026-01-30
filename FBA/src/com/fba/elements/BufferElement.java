@@ -30,4 +30,5 @@ public abstract class BufferElement extends Element {
 	}
 	
 	public void invalidate() { this.dirty = true; }
+	
 }

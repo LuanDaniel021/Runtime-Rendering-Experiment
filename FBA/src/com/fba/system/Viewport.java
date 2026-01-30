@@ -1,5 +1,7 @@
 package com.fba.system;
 
+import java.awt.Graphics2D;
+import java.awt.image.BufferStrategy;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -20,37 +22,91 @@ public class Viewport {
 		this.visibles = new HashSet<String>();
 	}
 	
+	void render(BufferStrategy bs, Set<String> visibles) {
+		Set<String> remete = new HashSet<String>();
+
+		Graphics2D g = (Graphics2D) bs.getDrawGraphics();
+
+		g.clearRect(0, 0, width, height);
+
+		visibles.forEach(( key ) -> {
+			
+			Element el = elements.get(key);
+			
+			if (el.visible) {
+
+				el.paint(g);
+
+			} else { remete.add(key); }
+		});
+
+		visibles.removeIf(remete::contains);
+
+		g.dispose();
+
+		bs.show();
+	}
+	
 	public boolean registry(String key, Element element) {
-		boolean contanis = this.elements.containsValue(element);
-		if (!contanis) {
-			this.elements.put(key, element);
-			this.show(key);
-		}
-		return !contanis; 
+		if (elements.containsKey(key)) return false;
+		
+		elements.put(key, element);
+		
+		show(key);
+		
+		return true; 
 	}
 	
-	public void delete(String key) {
-		this.elements.remove(key);
-	}
-	
-	public void show(String key) {
-		this.elements.get(key).visible = true;
-		visibles.add(key);
-	}
-	
-	public void hidden(String key) {
-		this.elements.get(key).visible = false;
+	public boolean delete(String key) {
+		if (!elements.containsKey(key)) return false;
+		
+		Element el = elements.get(key);
+		
+		elements.remove(key);
+		
+		elements.remove(key);
+		
 		visibles.remove(key);
+		
+		el.visible = false;
+		
+		return true;
 	}
 	
+	public Element show(String key) {
+		if (visibles.contains(key)) return null; 
+
+		Element el = elements.get(key); 
+
+		elements.put(key, el);
+		
+		visibles.add(key);
+		
+		el.visible = true;
+
+		return el;
+	}
+
+	public Element hidden(String key) {
+		if (!visibles.contains(key)) return null; 
+
+		Element el = elements.get(key); 
+
+		el.visible = false;
+
+		visibles.remove(key);
+
+		return el;
+	}
+
 	public Element getElement(String key) { return elements.get(key); }
-	
+
 	Map<String, Element> getElements() {
 		return elements;
 	}
-	
+
 	Set<String> getVisibles() {
 		return visibles;
 	}
-	
+
 }
