@@ -8,6 +8,8 @@ public class UpdateEvent {
 	
 	public static final int ASYNC = 2;
 	
+	public static final int ONCE = 3;
+	
 	private final int id;
 	
 	private final UpdateRunnable event;
@@ -19,7 +21,7 @@ public class UpdateEvent {
 		this.event = event;
 		this.id = id;
 	}
-	
+
 	public void dipache() { new Thread(this::exe).start(); }
 	
 	public void exe() {

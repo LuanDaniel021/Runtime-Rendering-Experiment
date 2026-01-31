@@ -6,6 +6,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Consumer;
 
 import com.fba.elements.Element;
 
@@ -99,6 +100,14 @@ public class Viewport {
 		visibles.remove(key);
 
 		return el;
+	}
+	
+	public void forEachVisible( Consumer<Element> loop ) {
+		visibles.forEach(( key ) -> {
+			
+			loop.accept( elements.get(key) );
+			
+		});
 	}
 
 	public Element getElement(String key) { return elements.get(key); }

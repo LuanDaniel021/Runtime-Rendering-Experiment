@@ -2,8 +2,10 @@ package com.fba.system;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import com.fba.events.UpdateEvent;
 
@@ -42,28 +44,43 @@ public class UpdateListener {
 
 	void execute() {
 			
-		keys.forEach(( key ) -> {
+		Set<String> once = new HashSet<String>();
+		
+		new HashSet<String>(keys).forEach(( key ) -> {
 
-			execute(key);
+			UpdateEvent e = registry.get(key);
+
+			switch (e.getId()) {
+				case UpdateEvent.INTERNAL: { e.exe(); break; }
+
+				case UpdateEvent.ASYNC   : { e.dipache(); break; }
+
+				case UpdateEvent.ONCE    : { e.dipache(); once.add(key);  break; }
+
+				default: break;
+			}
 
 		});
-
+		
+		keys.removeIf(once::contains);
 	}
 	
-	public void execute(String key) {
-		
+	public void execute(String key) {		
 		if (!registry.containsKey(key)) return; 
 		
 		UpdateEvent e = registry.get(key);
-
+		
 		if (e.isUpdating()) {
 
-			if (e.getId() == UpdateEvent.ASYNC) e.dipache(); 
-			
-			else { e.exe(); }
-
+			switch (e.getId()) {
+				case UpdateEvent.INTERNAL: { e.exe(); break; }
+	
+				case UpdateEvent.ASYNC   : { e.dipache(); break; }
+	
+				case UpdateEvent.ONCE    : { e.dipache(); delete(key);  break; }
+	
+				default: break;
+			}
 		}
-
 	}
-
 }
