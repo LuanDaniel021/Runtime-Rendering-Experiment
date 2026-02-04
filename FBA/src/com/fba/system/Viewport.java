@@ -2,8 +2,10 @@ package com.fba.system;
 
 import java.awt.Graphics2D;
 import java.awt.image.BufferStrategy;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
@@ -12,111 +14,97 @@ import com.fba.elements.Element;
 
 public class Viewport {
 	
-	private final Map<String, Element> elements;
+	private final Map<String, Element> registry;
 	
-	private Set<String> visibles;
+	private final List<Element> elements;
 	
-	int width, height;
+	private Set<Element> visibles;
 	
 	public Viewport() {
-		this.elements = new HashMap<String, Element>();
-		this.visibles = new HashSet<String>();
+		this.registry = new HashMap<String, Element>();
+		this.elements = new ArrayList<Element>();
+		this.visibles = new HashSet<Element>();
 	}
 	
-	void render(BufferStrategy bs, Set<String> visibles) {
-		Set<String> remete = new HashSet<String>();
-
+	void render(BufferStrategy bs, int width, int height) {
 		Graphics2D g = (Graphics2D) bs.getDrawGraphics();
 
 		g.clearRect(0, 0, width, height);
 
-		visibles.forEach(( key ) -> {
-			
-			Element el = elements.get(key);
-			
+		for (Element el : new ArrayList<>( elements )) {
+			if (!visibles.contains(el)) continue;
+
 			if (el.visible) {
 
-				el.paint(g);
+				Graphics2D gc = (Graphics2D) g.create();
+				
+				el.paint(gc);
+				
+				gc.dispose();
 
-			} else { remete.add(key); }
-		});
+			} else { visibles.remove( el ); }
+		}
 
-		visibles.removeIf(remete::contains);
-
-		this.visibles = visibles;
-		
 		g.dispose();
 
 		bs.show();
 	}
 	
-	public boolean registry(String key, Element element) {
-		if (elements.containsKey(key)) return false;
+	public Element registry(String key, Element el) {
+		if (registry.containsKey(key)) return null;
 		
-		elements.put(key, element);
+		registry.put(key, el);
 		
-		show(key);
+		elements.add(el);
 		
-		return true; 
+		return show(key);
 	}
 	
-	public boolean delete(String key) {
-		if (!elements.containsKey(key)) return false;
+	public Element delete(String key) {
+		if (!registry.containsKey(key)) return null;
 		
-		Element el = elements.get(key);
+		Element el = registry.remove(key);
 		
-		elements.remove(key);
-		
-		elements.remove(key);
-		
-		visibles.remove(key);
-		
-		el.visible = false;
-		
-		return true;
+		elements.remove(el);
+
+		return hidden(el);
 	}
 	
-	public Element show(String key) {
-		if (visibles.contains(key)) return null; 
+	public Element show(String key) { return show(registry.get(key)); }
+	
+	public Element show(Element el) {
+		if (visibles.contains(el)) return null; 
 
-		Element el = elements.get(key); 
-
-		elements.put(key, el);
-		
-		visibles.add(key);
+		visibles.add(el);
 		
 		el.visible = true;
 
 		return el;
 	}
 
-	public Element hidden(String key) {
-		if (!visibles.contains(key)) return null; 
+	public Element hidden(String key) {return hidden(registry.get(key)); }
+	
+	public Element hidden(Element el) {
+		if (!visibles.contains(el)) return null; 
 
-		Element el = elements.get(key); 
+		visibles.remove(el);
 
 		el.visible = false;
-
-		visibles.remove(key);
 
 		return el;
 	}
 	
-	public void forEachVisible( Consumer<Element> loop ) {
-		visibles.forEach(( key ) -> {
-			
-			loop.accept( elements.get(key) );
-			
-		});
+	public void forEachVisible( Consumer<Element> ev ) {
+		elements.forEach(ev::accept);
 	}
 
-	public Element getElement(String key) { return elements.get(key); }
+	public Element getElement(String key) { return registry.get(key); }
 
 	Map<String, Element> getElements() {
-		return elements;
+		return registry;
 	}
 
-	Set<String> getVisibles() {
+	Set<Element> getVisibles() {
 		return visibles;
 	}
 

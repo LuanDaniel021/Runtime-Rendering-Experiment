@@ -4,7 +4,7 @@ import com.fba.contracts.UpdateRunnable;
 
 public class UpdateEvent {
 	
-	public static final int INTERNAL = 1;
+	public static final int SYNC = 1;
 	
 	public static final int ASYNC = 2;
 	

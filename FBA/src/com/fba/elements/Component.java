@@ -11,8 +11,6 @@ public class Component {
 		this.height = height;
 	}
     
-    public Component() { this(0, 0, 0, 0); }
-
 	public boolean contains(int X, int Y) {
         
         if ((width | height) < 0 || (X < x || Y < y)) return false; 

@@ -20,7 +20,6 @@ public interface Window extends WindowListener, WindowFocusListener, WindowState
 	@Override
 	public default void windowClosing(WindowEvent e) {
 		// TODO Auto-generated method stub
-		System.exit(0);
 	}
 
 	@Override

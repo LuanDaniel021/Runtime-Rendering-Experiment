@@ -50,15 +50,18 @@ public class UpdateListener {
 
 			UpdateEvent e = registry.get(key);
 
-			switch (e.getId()) {
-				case UpdateEvent.INTERNAL: { e.exe(); break; }
-
-				case UpdateEvent.ASYNC   : { e.dipache(); break; }
-
-				case UpdateEvent.ONCE    : { e.dipache(); once.add(key);  break; }
-
-				default: break;
+			if (e.isUpdating()) {
+				switch (e.getId()) {
+					case UpdateEvent.SYNC: { e.exe(); break; }
+	
+					case UpdateEvent.ASYNC   : { e.dipache(); break; }
+	
+					case UpdateEvent.ONCE    : { e.dipache(); once.add(key);  break; }
+	
+					default: break;
+				}	
 			}
+			
 
 		});
 		
@@ -73,7 +76,7 @@ public class UpdateListener {
 		if (e.isUpdating()) {
 
 			switch (e.getId()) {
-				case UpdateEvent.INTERNAL: { e.exe(); break; }
+				case UpdateEvent.SYNC: { e.exe(); break; }
 	
 				case UpdateEvent.ASYNC   : { e.dipache(); break; }
 	

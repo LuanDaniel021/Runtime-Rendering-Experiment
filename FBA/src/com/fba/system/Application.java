@@ -3,6 +3,8 @@ package com.fba.system;
 import java.awt.Canvas;
 import java.awt.Dimension;
 import java.awt.Frame;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 
 public abstract class Application extends Prototype {
 	
@@ -14,29 +16,14 @@ public abstract class Application extends Prototype {
 			
 			prot.inicialize(ctx);
 			
-			prot.viewport.width = ctx.width;
-			prot.viewport.height = ctx.height;
-			
-			if (( prot.viewport.width | prot.viewport.height) < 0) throw new Error("negative size!"); 
-			
 			int w = Math.max(1, ctx.width);
 			int h = Math.max(1, ctx.height);
-			
-			Frame frame = prot.getFrame();
-
-			frame.setTitle(ctx.title);
 			
 			Canvas canvas = prot.getCanvas();
 			
 			canvas.setPreferredSize(
 				new Dimension( w, h )
 			);
-			
-			frame.add(canvas);
-			
-			frame.pack();
-			
-			canvas.createBufferStrategy(2);
 			
 			canvas.addKeyListener(prot);
 			
@@ -46,17 +33,36 @@ public abstract class Application extends Prototype {
 			
 			canvas.addFocusListener(prot);
 			
+			Frame frame = prot.getFrame();
+
+			frame.setTitle(ctx.title);
+			
+			frame.add(canvas);
+			
+			frame.pack();
+			
+			frame.addWindowListener(
+				new WindowAdapter() {
+					@Override public void windowClosing(WindowEvent e) { stop((Application) prot); }
+				}
+			);
 			frame.addWindowListener(prot);
 			frame.addWindowFocusListener(prot);
 			frame.addWindowStateListener(prot);
 
+			frame.setResizable(ctx.resizable);
+			
 			frame.setVisible(true);
 			
 			canvas.requestFocus();
 			
+			prot.setRunning(true);
+			
 			prot.getThread().start();
 			
 			return (Application) prot;
-		} catch (Exception e) { throw new Error("FBA - Inicialization Error: " + e); }
+		} catch (Exception e) { throw new Error("FBA - 'Initialization' Error: " + e); }
 	}
+	
+	public static void stop(Application app) { app.setRunning(false); }
 }

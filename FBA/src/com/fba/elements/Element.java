@@ -10,14 +10,16 @@ public abstract class Element extends Component implements Pintable {
 
 	public boolean visible = true;
 
+	public Element(int x, int y, int w, int h) { super(x,y,w,h); }
+	
+	public Element() { super(0,0,0,0); }
+	
 	public void paint(Graphics2D g) {
-		Graphics2D gc = (Graphics2D) g.create();
 		
-		gc.translate(x, y);
+		g.translate(x, y);
 		
-		this.draw(gc);
+		this.draw(g);
 		
-		gc.dispose();
 	}
 
 }

@@ -2,7 +2,7 @@ package com.fba.system;
 
 import java.awt.Canvas;
 import java.awt.Frame;
-import java.util.HashSet;
+import java.awt.image.BufferStrategy;
 
 import com.fba.contracts.Focus;
 import com.fba.contracts.Keyboard;
@@ -14,10 +14,8 @@ abstract class Prototype implements Window, Keyboard, Focus, Mouse {
 	public abstract void inicialize(Context ctx);
 
 	public final UpdateListener update;
-	
-	public final Viewport viewport;
 
-	private final Runnable loop;
+	public final Viewport viewport;
 
 	private final Thread thread;
 
@@ -25,9 +23,12 @@ abstract class Prototype implements Window, Keyboard, Focus, Mouse {
 
 	private final Frame frame;
 
+	private BufferStrategy strategy;
+
+	private boolean running;
+
 	public Prototype() {
-		this.loop = () -> { run(); };
-		this.thread = new Thread( loop );
+		this.thread = new Thread(this::run);
 		this.update = new UpdateListener();
 		this.viewport = new Viewport();		
 		this.canvas = new Canvas();
@@ -35,31 +36,40 @@ abstract class Prototype implements Window, Keyboard, Focus, Mouse {
 	}
 
 	private void run() {
+		canvas.createBufferStrategy(2);
+
 		try {
-			while ( thread != null ) {
+
+			do {
 
 				update.execute();
 
-				viewport.render(
-					canvas.getBufferStrategy(),
-					new HashSet<String>(viewport.getVisibles())
-				);
+				viewport.render( getStrategy(), canvas.getWidth(), canvas.getHeight() );
 
 				Thread.sleep(16);
 
-			}
+			} while ( isRunning() );
 
 			frame.dispose();
 
-		} catch (Exception e) { throw new Error("FBD MainLoop Error: ", e); }
+		} catch (Exception e) { throw new Error("FBA - 'main loop' Error: ", e); }
+
+		System.exit(0);
 	}	
 
-	Frame getFrame() {
-		return frame;
+	BufferStrategy getStrategy() {
+		return strategy == null ? strategy = canvas.getBufferStrategy() : strategy;
 	}
 
-	Runnable getLoop() {
-		return loop;
+	boolean isRunning() {
+		return running;
+	}
+
+	void setRunning(boolean running) {
+		this.running = running;
+	}
+	Frame getFrame() {
+		return frame;
 	}
 
 	Viewport getViewport() {
